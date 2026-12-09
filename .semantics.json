@@ -1,0 +1,4 @@
+{
+  "srcExt": [".cs"],
+  "skip": ["bin", "obj", "publish"]
+}

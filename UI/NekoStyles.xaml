@@ -1,0 +1,557 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Google 官方字体家族（Google Sans + Noto Sans SC + Roboto） -->
+    <FontFamily x:Key="NekoFont">pack://application:,,,/Assets/Fonts/#Google Sans, Noto Sans SC, Roboto</FontFamily>
+
+    <!-- 核心调色板 -->
+    <SolidColorBrush x:Key="NekoWindowBg" Color="#F70F111C" />
+    <SolidColorBrush x:Key="NekoSidebarBg" Color="#FF141726" />
+    <SolidColorBrush x:Key="NekoCardBg" Color="#DC191D2E" />
+    <SolidColorBrush x:Key="NekoCardHoverBg" Color="#FF21263D" />
+    <SolidColorBrush x:Key="NekoInputBg" Color="#FF131624" />
+    <SolidColorBrush x:Key="NekoBorder" Color="#FF2A304A" />
+    <SolidColorBrush x:Key="NekoBorderStrong" Color="#FF3F486E" />
+    <SolidColorBrush x:Key="NekoTextPrimary" Color="#FFF2F5FF" />
+    <SolidColorBrush x:Key="NekoTextSecondary" Color="#FFA8B2D6" />
+    <SolidColorBrush x:Key="NekoTextMuted" Color="#FF737EA6" />
+
+    <LinearGradientBrush x:Key="NekoGeminiBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FF548BFF" Offset="0" />
+        <GradientStop Color="#FFA26BFF" Offset="0.52" />
+        <GradientStop Color="#FFF279CA" Offset="1" />
+    </LinearGradientBrush>
+
+    <LinearGradientBrush x:Key="NekoGeminiSoftBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#36548BFF" Offset="0" />
+        <GradientStop Color="#36A26BFF" Offset="0.52" />
+        <GradientStop Color="#36F279CA" Offset="1" />
+    </LinearGradientBrush>
+
+    <!-- 1. 主按钮（极光渐变） -->
+    <Style x:Key="NekoPrimaryButton" TargetType="Button">
+        <Setter Property="Background" Value="{StaticResource NekoGeminiBrush}" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Padding" Value="16,10" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="11"
+                            Padding="{TemplateBinding Padding}">
+                        <Border.Effect>
+                            <DropShadowEffect Color="#7F72FF" BlurRadius="14" ShadowDepth="0" Opacity="0.35" />
+                        </Border.Effect>
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Opacity" Value="0.92" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bd" Property="RenderTransform">
+                                <Setter.Value>
+                                    <TranslateTransform Y="1" />
+                                </Setter.Value>
+                            </Setter>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 2. 次级幽灵按钮（深色圆角） -->
+    <Style x:Key="NekoGhostButton" TargetType="Button">
+        <Setter Property="Background" Value="#FF20253A" />
+        <Setter Property="Foreground" Value="#FFDCE3FF" />
+        <Setter Property="BorderBrush" Value="#FF323958" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="12,7" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="9"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="#FF2A304C" />
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="#FF7786FF" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="#FF1A1E30" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 3. 危险/录制中按钮 -->
+    <Style x:Key="NekoDangerButton" TargetType="Button" BasedOn="{StaticResource NekoGhostButton}">
+        <Setter Property="Background" Value="#3BFF4F8B" />
+        <Setter Property="BorderBrush" Value="#FFFF669D" />
+        <Setter Property="Foreground" Value="#FFFFC7DC" />
+    </Style>
+
+    <!-- 4. 现代圆润 Toggle Switch（替代默认 CheckBox 白框） -->
+    <Style x:Key="NekoSwitch" TargetType="CheckBox">
+        <Setter Property="Foreground" Value="{StaticResource NekoTextPrimary}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="CheckBox">
+                    <Grid Background="Transparent">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ContentPresenter Grid.Column="0"
+                                          VerticalAlignment="Center"
+                                          Margin="0,0,12,0"
+                                          RecognizesAccessKey="True" />
+                        <Border x:Name="Track"
+                                Grid.Column="1"
+                                Width="44"
+                                Height="24"
+                                CornerRadius="12"
+                                Background="#FF272C42"
+                                BorderBrush="#FF3C4466"
+                                BorderThickness="1">
+                            <Ellipse x:Name="Knob"
+                                     Width="18"
+                                     Height="18"
+                                     HorizontalAlignment="Left"
+                                     Margin="2,0,0,0"
+                                     Fill="#FFB3BCDE">
+                                <Ellipse.RenderTransform>
+                                    <TranslateTransform x:Name="KnobSlide" X="0" />
+                                </Ellipse.RenderTransform>
+                            </Ellipse>
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Track" Property="Background" Value="{StaticResource NekoGeminiBrush}" />
+                            <Setter TargetName="Track" Property="BorderBrush" Value="#B0FFFFFF" />
+                            <Setter TargetName="Knob" Property="Fill" Value="White" />
+                            <Trigger.EnterActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="KnobSlide"
+                                                         Storyboard.TargetProperty="X"
+                                                         To="20"
+                                                         Duration="0:0:0.16">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.EnterActions>
+                            <Trigger.ExitActions>
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="KnobSlide"
+                                                         Storyboard.TargetProperty="X"
+                                                         To="0"
+                                                         Duration="0:0:0.16">
+                                            <DoubleAnimation.EasingFunction>
+                                                <CubicEase EasingMode="EaseOut" />
+                                            </DoubleAnimation.EasingFunction>
+                                        </DoubleAnimation>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </Trigger.ExitActions>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 5. 自绘暗色输入框（无默认白框） -->
+    <Style x:Key="NekoTextBox" TargetType="TextBox">
+        <Setter Property="Background" Value="{StaticResource NekoInputBg}" />
+        <Setter Property="Foreground" Value="{StaticResource NekoTextPrimary}" />
+        <Setter Property="CaretBrush" Value="#FFA8B8FF" />
+        <Setter Property="SelectionBrush" Value="#FF6B7BFF" />
+        <Setter Property="BorderBrush" Value="{StaticResource NekoBorder}" />
+        <Setter Property="BorderThickness" Value="1.2" />
+        <Setter Property="Padding" Value="8,5" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Border x:Name="Bd"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="8">
+                        <ScrollViewer x:Name="PART_ContentHost" Margin="2,0" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="#FF8E7CFF" />
+                            <Setter TargetName="Bd" Property="Background" Value="#FF181C2E" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 6. 自绘极光滑块（无默认灰轨道） -->
+    <Style x:Key="NekoSlider" TargetType="Slider">
+        <Setter Property="Height" Value="24" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Slider">
+                    <Grid VerticalAlignment="Center">
+                        <Border Height="5" CornerRadius="2.5" Background="#FF262B42" VerticalAlignment="Center" />
+                        <Track x:Name="PART_Track">
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton Command="Slider.DecreaseLarge">
+                                    <RepeatButton.Template>
+                                        <ControlTemplate TargetType="RepeatButton">
+                                            <Border Height="5" CornerRadius="2.5" Background="{StaticResource NekoGeminiBrush}" />
+                                        </ControlTemplate>
+                                    </RepeatButton.Template>
+                                </RepeatButton>
+                            </Track.DecreaseRepeatButton>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton Command="Slider.IncreaseLarge">
+                                    <RepeatButton.Template>
+                                        <ControlTemplate TargetType="RepeatButton">
+                                            <Border Height="5" Background="Transparent" />
+                                        </ControlTemplate>
+                                    </RepeatButton.Template>
+                                </RepeatButton>
+                            </Track.IncreaseRepeatButton>
+                            <Track.Thumb>
+                                <Thumb Width="16" Height="16">
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="Thumb">
+                                            <Ellipse Fill="White" Stroke="#FF8D7BFF" StrokeThickness="2.2">
+                                                <Ellipse.Effect>
+                                                    <DropShadowEffect Color="#8C7AFF" BlurRadius="8" ShadowDepth="0" Opacity="0.7" />
+                                                </Ellipse.Effect>
+                                            </Ellipse>
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track.Thumb>
+                        </Track>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 7. 自绘暗色下拉框（彻底消灭默认白框与白色弹窗） -->
+    <Style x:Key="NekoComboBoxItem" TargetType="ComboBoxItem">
+        <Setter Property="Foreground" Value="{StaticResource NekoTextPrimary}" />
+        <Setter Property="Padding" Value="10,7" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBoxItem">
+                    <Border x:Name="Bd" Background="Transparent" CornerRadius="7" Padding="{TemplateBinding Padding}" Margin="3,1.5">
+                        <ContentPresenter VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="#FF29304C" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource NekoGeminiSoftBrush}" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="NekoComboBox" TargetType="ComboBox">
+        <Setter Property="Foreground" Value="{StaticResource NekoTextPrimary}" />
+        <Setter Property="Background" Value="{StaticResource NekoInputBg}" />
+        <Setter Property="BorderBrush" Value="{StaticResource NekoBorder}" />
+        <Setter Property="BorderThickness" Value="1.2" />
+        <Setter Property="ItemContainerStyle" Value="{StaticResource NekoComboBoxItem}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ComboBox">
+                    <Grid>
+                        <ToggleButton x:Name="ToggleBtn"
+                                      Focusable="False"
+                                      IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                      ClickMode="Press">
+                            <ToggleButton.Template>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border x:Name="Bd"
+                                            Background="{StaticResource NekoInputBg}"
+                                            BorderBrush="{StaticResource NekoBorder}"
+                                            BorderThickness="1.2"
+                                            CornerRadius="8"
+                                            Padding="10,5">
+                                        <DockPanel>
+                                            <Path DockPanel.Dock="Right"
+                                                  Width="9" Height="6"
+                                                  Stretch="Uniform"
+                                                  Fill="{StaticResource NekoTextSecondary}"
+                                                  VerticalAlignment="Center"
+                                                  Data="M 0,0 L 4.5,5 L 9,0 Z" />
+                                            <ContentPresenter />
+                                        </DockPanel>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Bd" Property="BorderBrush" Value="#FF7D8BFF" />
+                                        </Trigger>
+                                        <Trigger Property="IsChecked" Value="True">
+                                            <Setter TargetName="Bd" Property="BorderBrush" Value="#FFA26BFF" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </ToggleButton.Template>
+                        </ToggleButton>
+
+                        <ContentPresenter IsHitTestVisible="False"
+                                          Content="{TemplateBinding SelectionBoxItem}"
+                                          ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                          VerticalAlignment="Center"
+                                          HorizontalAlignment="Left"
+                                          Margin="10,0,26,0" />
+
+                        <Popup x:Name="PART_Popup"
+                               Placement="Bottom"
+                               VerticalOffset="4"
+                               IsOpen="{TemplateBinding IsDropDownOpen}"
+                               AllowsTransparency="True"
+                               Focusable="False"
+                               PopupAnimation="Fade">
+                            <Border MinWidth="{TemplateBinding ActualWidth}"
+                                    MaxHeight="240"
+                                    Background="#FA161929"
+                                    BorderBrush="#FF4D5785"
+                                    BorderThickness="1.2"
+                                    CornerRadius="10"
+                                    Padding="3,4">
+                                <Border.Effect>
+                                    <DropShadowEffect BlurRadius="16" ShadowDepth="4" Color="#04050B" Opacity="0.65" />
+                                </Border.Effect>
+                                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                    <ItemsPresenter />
+                                </ScrollViewer>
+                            </Border>
+                        </Popup>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 8. 左侧多栏导航按钮（Keyviz 风格） -->
+    <Style x:Key="NekoNavRadio" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="{StaticResource NekoTextSecondary}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontWeight" Value="Medium" />
+        <Setter Property="Padding" Value="12,11" />
+        <Setter Property="Margin" Value="0,0,0,5" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="RadioButton">
+                    <Border x:Name="Bd" Background="Transparent" CornerRadius="11" Padding="{TemplateBinding Padding}">
+                        <Grid>
+                            <Border x:Name="Indicator"
+                                    Width="3.5"
+                                    Height="18"
+                                    CornerRadius="2"
+                                    HorizontalAlignment="Left"
+                                    Margin="-12,0,0,0"
+                                    Background="{StaticResource NekoGeminiBrush}"
+                                    Visibility="Collapsed" />
+                            <ContentPresenter VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="#FF1E2338" />
+                            <Setter Property="Foreground" Value="{StaticResource NekoTextPrimary}" />
+                        </Trigger>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource NekoGeminiSoftBrush}" />
+                            <Setter TargetName="Indicator" Property="Visibility" Value="Visible" />
+                            <Setter Property="Foreground" Value="White" />
+                            <Setter Property="FontWeight" Value="SemiBold" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 9. 极简暗色滚动条 -->
+    <Style TargetType="ScrollBar">
+        <Setter Property="Width" Value="7" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ScrollBar">
+                    <Grid Background="Transparent">
+                        <Track x:Name="PART_Track" IsDirectionReversed="True">
+                            <Track.Thumb>
+                                <Thumb>
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="Thumb">
+                                            <Border Background="#558C98C8" CornerRadius="3.5" Margin="1,2" />
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track.Thumb>
+                        </Track>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- 10. 自绘精致星夜猫萌右键菜单（彻底告别系统白底右键框） -->
+    <Style x:Key="NekoMenuSeparator" TargetType="Separator">
+        <Setter Property="Height" Value="1" />
+        <Setter Property="Margin" Value="10,5" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Separator">
+                    <Border Height="1" Background="#FF2B314D" />
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="NekoMenuItem" TargetType="MenuItem">
+        <Setter Property="Foreground" Value="#FFEAF0FF" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="Padding" Value="10,7" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="MenuItem">
+                    <Grid>
+                        <Border x:Name="Bd"
+                                Background="Transparent"
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}"
+                                Margin="3,1.5">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="18" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <TextBlock x:Name="CheckMark"
+                                           Grid.Column="0"
+                                           Text="✦"
+                                           Foreground="#FF9EAFFF"
+                                           FontSize="11"
+                                           VerticalAlignment="Center"
+                                           Visibility="Collapsed" />
+
+                                <ContentPresenter Grid.Column="1"
+                                                  ContentSource="Header"
+                                                  VerticalAlignment="Center" />
+
+                                <Path x:Name="SubArrow"
+                                      Grid.Column="2"
+                                      Width="6" Height="9"
+                                      Stretch="Uniform"
+                                      Fill="#FF8E99C4"
+                                      Margin="14,0,0,0"
+                                      VerticalAlignment="Center"
+                                      Visibility="Collapsed"
+                                      Data="M 0,0 L 5,4.5 L 0,9 Z" />
+                            </Grid>
+                        </Border>
+
+                        <Popup x:Name="PART_Popup"
+                               AllowsTransparency="True"
+                               Focusable="False"
+                               IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
+                               Placement="Right"
+                               HorizontalOffset="4"
+                               PopupAnimation="Fade">
+                            <Border Background="#F7131625"
+                                    BorderBrush="{StaticResource NekoGeminiBrush}"
+                                    BorderThickness="1.1"
+                                    CornerRadius="12"
+                                    Padding="4,5"
+                                    MinWidth="175">
+                                <Border.Effect>
+                                    <DropShadowEffect BlurRadius="18" ShadowDepth="4" Color="#04050B" Opacity="0.65" />
+                                </Border.Effect>
+                                <StackPanel IsItemsHost="True" />
+                            </Border>
+                        </Popup>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsChecked" Value="True">
+                            <Setter TargetName="CheckMark" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="HasItems" Value="True">
+                            <Setter TargetName="SubArrow" Property="Visibility" Value="Visible" />
+                        </Trigger>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{StaticResource NekoGeminiSoftBrush}" />
+                            <Setter Property="Foreground" Value="White" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <Style x:Key="NekoContextMenu" TargetType="ContextMenu">
+        <Setter Property="FontFamily" Value="{StaticResource NekoFont}" />
+        <Setter Property="HasDropShadow" Value="False" />
+        <Setter Property="OverridesDefaultStyle" Value="True" />
+        <Setter Property="SnapsToDevicePixels" Value="True" />
+        <Setter Property="ItemContainerStyle" Value="{StaticResource NekoMenuItem}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ContextMenu">
+                    <Border Margin="10"
+                            Background="#F7131625"
+                            BorderBrush="{StaticResource NekoGeminiBrush}"
+                            BorderThickness="1.2"
+                            CornerRadius="13"
+                            Padding="5,6"
+                            MinWidth="210">
+                        <Border.Effect>
+                            <DropShadowEffect BlurRadius="20" ShadowDepth="5" Color="#04050B" Opacity="0.7" />
+                        </Border.Effect>
+                        <StackPanel IsItemsHost="True" />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>
