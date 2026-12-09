@@ -327,6 +327,9 @@ public partial class SettingsWindow : Window
         LiveStreamAllKeysSwitch.IsChecked = _config.LiveStreamAllKeys;
         StreamSecondsSlider.Value = _config.LiveStreamSeconds;
         StreamMaxItemsSlider.Value = _config.LiveStreamMaxItems;
+        RecordAllKeysSwitch.IsChecked = _config.RecordAllKeys;
+        RecordSimplifyClicksSwitch.IsChecked = _config.RecordSimplifyClicks;
+        ClickThresholdSlider.Value = _config.RecordClickThresholdMs;
 
         SessionModeCombo.SelectedValue = _config.SessionMode.ToString();
         IdleResetSlider.Value = _config.SessionIdleResetSeconds;
@@ -370,6 +373,8 @@ public partial class SettingsWindow : Window
         ColumnsValueText.Text = $"{(int)Math.Round(ColumnsSlider.Value)} 列";
         StreamSecondsValueText.Text = $"{StreamSecondsSlider.Value:0.0} 秒";
         StreamMaxItemsValueText.Text = $"{(int)Math.Round(StreamMaxItemsSlider.Value)} 条";
+        ClickThresholdValueText.Text = $"{(int)Math.Round(ClickThresholdSlider.Value)} ms";
+        ClickThresholdRow.Visibility = _config.RecordSimplifyClicks ? Visibility.Visible : Visibility.Collapsed;
         IdleResetValueText.Text = $"{(int)Math.Round(IdleResetSlider.Value)} 秒";
         WindowMinutesValueText.Text = $"{(int)Math.Round(WindowMinutesSlider.Value)} 分钟";
 
@@ -418,6 +423,9 @@ public partial class SettingsWindow : Window
         _config.LiveStreamAllKeys = LiveStreamAllKeysSwitch.IsChecked == true;
         _config.LiveStreamSeconds = Math.Round(StreamSecondsSlider.Value, 1);
         _config.LiveStreamMaxItems = (int)Math.Round(StreamMaxItemsSlider.Value);
+        _config.RecordAllKeys = RecordAllKeysSwitch.IsChecked == true;
+        _config.RecordSimplifyClicks = RecordSimplifyClicksSwitch.IsChecked == true;
+        _config.RecordClickThresholdMs = (int)Math.Round(ClickThresholdSlider.Value);
 
         if (SessionModeCombo.SelectedValue is string smStr && Enum.TryParse<SessionCounterMode>(smStr, out var sm))
             _config.SessionMode = sm;
@@ -671,10 +679,16 @@ public partial class SettingsWindow : Window
         RecordedSessionsCombo.ItemsSource = sessions;
         if (sessions.Count > 0)
         {
-            RecordedSessionsCombo.SelectedIndex = 0;
-            RecordedEventsList.ItemsSource = sessions[0].Events;
+            // SelectedIndex 变更会自动触发 SelectionChanged 绑定列表，避免重复赋值两次
+            if (RecordedSessionsCombo.SelectedIndex != 0)
+                RecordedSessionsCombo.SelectedIndex = 0;
+            else
+                RecordedEventsList.ItemsSource = sessions[0].Events;
         }
-        else RecordedEventsList.ItemsSource = null;
+        else
+        {
+            RecordedEventsList.ItemsSource = null;
+        }
     }
 
     private void RecordedSessionsCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)

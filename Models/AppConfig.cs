@@ -69,11 +69,14 @@ public sealed class AppConfig
     public string CustomKpsThresholds { get; set; } = string.Empty;
     public bool ShowMiniRateHud { get; set; } = true;
 
-    // 实时近几秒操作流设置
+    // 实时近几秒操作流与录制设置
     public bool EnableLiveStream { get; set; } = true;
     public double LiveStreamSeconds { get; set; } = 3.5;
     public int LiveStreamMaxItems { get; set; } = 8;
     public bool LiveStreamAllKeys { get; set; } = false;
+    public bool RecordAllKeys { get; set; } = false;
+    public bool RecordSimplifyClicks { get; set; } = false;
+    public int RecordClickThresholdMs { get; set; } = 180;
 
     // 自定义配色
     public bool UseCustomColors { get; set; } = false;
@@ -192,6 +195,7 @@ public sealed class AppConfig
                     loaded.LiveStreamMaxItems = Math.Clamp(loaded.LiveStreamMaxItems, 3, 16);
                     loaded.SessionIdleResetSeconds = Math.Clamp(loaded.SessionIdleResetSeconds, 5, 600);
                     loaded.SessionWindowMinutes = Math.Clamp(loaded.SessionWindowMinutes, 1, 120);
+                    loaded.RecordClickThresholdMs = Math.Clamp(loaded.RecordClickThresholdMs, 40, 500);
                     loaded.CustomKpsThresholds ??= string.Empty;
                     return loaded;
                 }

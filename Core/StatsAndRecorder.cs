@@ -13,8 +13,12 @@ public sealed class StreamEventRecord
     public int VkCode { get; set; }
     public string Label { get; set; } = string.Empty;
     public bool IsDown { get; set; }
+    public bool IsClick { get; set; }
     public long? DurationMs { get; set; }
-    public string ActionText => IsDown ? "按下" : (DurationMs.HasValue ? $"松开 ({DurationMs}ms)" : "松开");
+    public string ActionKind => IsClick ? "CLICK" : (IsDown ? "DOWN" : "UP");
+    public string ActionText => IsClick
+        ? $"单击 ({DurationMs ?? 0}ms)"
+        : (IsDown ? "按下" : (DurationMs.HasValue ? $"松开 ({DurationMs}ms)" : "松开"));
     public string TimeText => $"{OffsetMs / 1000.0:0.000}s";
 }
 
@@ -76,12 +80,15 @@ public sealed class StatsAndRecorder : IDisposable
     private long _monitoredSessionTotal;
     private double _monitoredPeakKps;
 
-    private readonly Dictionary<int, long> _activeDownOffset = [];
+    private readonly Dictionary<int, StreamEventRecord> _activeDownRecords = [];
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private readonly System.Threading.Timer _saveTimer;
     private bool _dirty;
 
-    // 录制状态
+    // 录制状态与策略（默认仅录制指定键，支持可选单击简化）
+    private bool _recordAllKeys;
+    private bool _simplifyClicks;
+    private int _clickThresholdMs = 180;
     private bool _isRecording;
     private long _recordStartMs;
     private DateTime _recordStartedAt;
@@ -109,6 +116,16 @@ public sealed class StatsAndRecorder : IDisposable
             _idleResetMs = Math.Clamp(idleResetSeconds, 5, 600) * 1000L;
             _windowMs = Math.Clamp(windowMinutes, 1, 120) * 60_000L;
             PruneWindowLocked(_clock.ElapsedMilliseconds);
+        }
+    }
+
+    public void ConfigureRecordingPolicy(bool recordAllKeys, bool simplifyClicks, int clickThresholdMs)
+    {
+        lock (_lock)
+        {
+            _recordAllKeys = recordAllKeys;
+            _simplifyClicks = simplifyClicks;
+            _clickThresholdMs = Math.Clamp(clickThresholdMs, 40, 500);
         }
     }
 
@@ -156,27 +173,46 @@ public sealed class StatsAndRecorder : IDisposable
                 }
             }
 
-            if (_isRecording)
+            if (_isRecording && (_recordAllKeys || isMonitored))
             {
                 long offset = Math.Max(0, nowMs - _recordStartMs);
-                long? duration = null;
                 if (isDown)
                 {
-                    _activeDownOffset[vkCode] = offset;
+                    var rec = new StreamEventRecord
+                    {
+                        OffsetMs = offset,
+                        VkCode = vkCode,
+                        Label = displayLabel,
+                        IsDown = true
+                    };
+                    _activeDownRecords[vkCode] = rec;
+                    _currentEvents.Add(rec);
                 }
-                else if (_activeDownOffset.Remove(vkCode, out long downOffset))
+                else
                 {
-                    duration = Math.Max(0, offset - downOffset);
-                }
+                    long? duration = null;
+                    if (_activeDownRecords.Remove(vkCode, out var downRec))
+                    {
+                        duration = Math.Max(0, offset - downRec.OffsetMs);
+                        if (_simplifyClicks && duration.Value <= _clickThresholdMs)
+                        {
+                            // 短按在阈值内：直接将按下条目原地合并为“单击”，不再追加松开条目
+                            downRec.IsClick = true;
+                            downRec.DurationMs = duration;
+                            goto DoneRecord;
+                        }
+                    }
 
-                _currentEvents.Add(new StreamEventRecord
-                {
-                    OffsetMs = offset,
-                    VkCode = vkCode,
-                    Label = displayLabel,
-                    IsDown = isDown,
-                    DurationMs = duration
-                });
+                    _currentEvents.Add(new StreamEventRecord
+                    {
+                        OffsetMs = offset,
+                        VkCode = vkCode,
+                        Label = displayLabel,
+                        IsDown = false,
+                        DurationMs = duration
+                    });
+                }
+                DoneRecord:;
             }
         }
 
@@ -395,7 +431,7 @@ public sealed class StatsAndRecorder : IDisposable
             _recordStartMs = _clock.ElapsedMilliseconds;
             _recordStartedAt = DateTime.Now;
             _currentEvents = [];
-            _activeDownOffset.Clear();
+            _activeDownRecords.Clear();
         }
         RecordingStateChanged?.Invoke(true);
     }
@@ -412,7 +448,7 @@ public sealed class StatsAndRecorder : IDisposable
             {
                 StartedAt = _recordStartedAt,
                 TotalDurationMs = totalMs,
-                KeyDownCount = _currentEvents.Count(e => e.IsDown),
+                KeyDownCount = _currentEvents.Count(e => e.IsDown || e.IsClick),
                 Events = _currentEvents
             };
             _recordedSessions.Insert(0, session);
@@ -421,7 +457,7 @@ public sealed class StatsAndRecorder : IDisposable
                 _recordedSessions.RemoveAt(_recordedSessions.Count - 1);
             }
             _currentEvents = [];
-            _activeDownOffset.Clear();
+            _activeDownRecords.Clear();
         }
         RecordingStateChanged?.Invoke(false);
         return session;
@@ -449,7 +485,7 @@ public sealed class StatsAndRecorder : IDisposable
         foreach (var e in session.Events)
         {
             string safeLabel = e.Label.Replace("\"", "\"\"");
-            sb.AppendLine($"{e.OffsetMs},0x{e.VkCode:X2},\"{safeLabel}\",{(e.IsDown ? "DOWN" : "UP")},{e.DurationMs?.ToString() ?? ""}");
+            sb.AppendLine($"{e.OffsetMs},0x{e.VkCode:X2},\"{safeLabel}\",{e.ActionKind},{e.DurationMs?.ToString() ?? ""}");
         }
         File.WriteAllText(filePath, sb.ToString(), new UTF8Encoding(true));
     }

@@ -322,6 +322,20 @@
                                         <TextBlock x:Name="RecordingStatusText" HorizontalAlignment="Right" FontSize="12" Foreground="{StaticResource NekoTextMuted}" VerticalAlignment="Center" Text="未在录制" />
                                     </DockPanel>
 
+                                    <CheckBox x:Name="RecordAllKeysSwitch" Content="录制全部键盘与鼠标输入（关闭则仅录制指定键）" Style="{StaticResource NekoSwitch}" Margin="0,0,0,10" Checked="AppearanceChanged" Unchecked="AppearanceChanged" />
+                                    <CheckBox x:Name="RecordSimplifyClicksSwitch" Content="单击简化（短按自动合并为单条「单击」记录）" Style="{StaticResource NekoSwitch}" Margin="0,0,0,10" Checked="AppearanceChanged" Unchecked="AppearanceChanged" />
+
+                                    <Grid x:Name="ClickThresholdRow" Margin="0,0,0,12" Visibility="Collapsed">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="110" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="64" />
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="单击判定上限" FontSize="12" Foreground="{StaticResource NekoTextSecondary}" VerticalAlignment="Center" />
+                                        <Slider x:Name="ClickThresholdSlider" Grid.Column="1" Style="{StaticResource NekoSlider}" Minimum="40" Maximum="500" TickFrequency="10" IsSnapToTickEnabled="True" ValueChanged="AppearanceChanged" />
+                                        <TextBlock x:Name="ClickThresholdValueText" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="12" Foreground="{StaticResource NekoTextPrimary}" />
+                                    </Grid>
+
                                     <WrapPanel Margin="0,0,0,10">
                                         <Button x:Name="ToggleRecordStreamBtn" Content="● 开始录制" Style="{StaticResource NekoPrimaryButton}" Margin="0,0,8,6" Click="ToggleRecordStreamBtn_Click" />
                                         <Button Content="导出 JSON" Style="{StaticResource NekoGhostButton}" Margin="0,0,8,6" Click="ExportJson_Click" />
@@ -330,25 +344,44 @@
 
                                     <ComboBox x:Name="RecordedSessionsCombo" Style="{StaticResource NekoComboBox}" DisplayMemberPath="SummaryTitle" Margin="0,0,0,10" SelectionChanged="RecordedSessionsCombo_SelectionChanged" />
 
-                                    <Border Background="{StaticResource NekoInputBg}" BorderBrush="{StaticResource NekoBorder}" BorderThickness="1" CornerRadius="10" Padding="10" Height="165">
-                                        <ScrollViewer VerticalScrollBarVisibility="Auto">
-                                            <ItemsControl x:Name="RecordedEventsList">
-                                                <ItemsControl.ItemTemplate>
-                                                    <DataTemplate>
-                                                        <Grid Margin="0,2.5">
-                                                            <Grid.ColumnDefinitions>
-                                                                <ColumnDefinition Width="72" />
-                                                                <ColumnDefinition Width="95" />
-                                                                <ColumnDefinition Width="*" />
-                                                            </Grid.ColumnDefinitions>
-                                                            <TextBlock Grid.Column="0" Text="{Binding TimeText}" Foreground="{StaticResource NekoTextMuted}" FontFamily="Consolas" FontSize="11.5" />
-                                                            <TextBlock Grid.Column="1" Text="{Binding Label}" Foreground="{StaticResource NekoTextPrimary}" FontWeight="SemiBold" FontSize="12" />
-                                                            <TextBlock Grid.Column="2" Text="{Binding ActionText}" Foreground="#FFA8B8FF" FontSize="11.5" />
-                                                        </Grid>
-                                                    </DataTemplate>
-                                                </ItemsControl.ItemTemplate>
-                                            </ItemsControl>
-                                        </ScrollViewer>
+                                    <!-- 启用回收虚拟化 ListBox，防止海量录制事件在停止时阻塞 UI 线程 -->
+                                    <Border Background="{StaticResource NekoInputBg}" BorderBrush="{StaticResource NekoBorder}" BorderThickness="1" CornerRadius="10" Padding="8,6" Height="165">
+                                        <ListBox x:Name="RecordedEventsList"
+                                                 Background="Transparent"
+                                                 BorderThickness="0"
+                                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                                 ScrollViewer.CanContentScroll="True"
+                                                 VirtualizingPanel.IsVirtualizing="True"
+                                                 VirtualizingPanel.VirtualizationMode="Recycling">
+                                            <ListBox.ItemContainerStyle>
+                                                <Style TargetType="ListBoxItem">
+                                                    <Setter Property="Focusable" Value="False" />
+                                                    <Setter Property="Padding" Value="2,2" />
+                                                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                                                    <Setter Property="Template">
+                                                        <Setter.Value>
+                                                            <ControlTemplate TargetType="ListBoxItem">
+                                                                <ContentPresenter />
+                                                            </ControlTemplate>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                </Style>
+                                            </ListBox.ItemContainerStyle>
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Grid Margin="0,2.5">
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="72" />
+                                                            <ColumnDefinition Width="95" />
+                                                            <ColumnDefinition Width="*" />
+                                                        </Grid.ColumnDefinitions>
+                                                        <TextBlock Grid.Column="0" Text="{Binding TimeText}" Foreground="{StaticResource NekoTextMuted}" FontFamily="Consolas" FontSize="11.5" />
+                                                        <TextBlock Grid.Column="1" Text="{Binding Label}" Foreground="{StaticResource NekoTextPrimary}" FontWeight="SemiBold" FontSize="12" />
+                                                        <TextBlock Grid.Column="2" Text="{Binding ActionText}" Foreground="#FFA8B8FF" FontSize="11.5" />
+                                                    </Grid>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
                                     </Border>
                                 </StackPanel>
                             </Border>

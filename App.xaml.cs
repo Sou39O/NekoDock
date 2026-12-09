@@ -46,6 +46,7 @@ public partial class App : System.Windows.Application
 
         _stats = new StatsAndRecorder();
         _stats.ConfigureSessionPolicy(_config.SessionMode, _config.SessionIdleResetSeconds, _config.SessionWindowMinutes);
+        _stats.ConfigureRecordingPolicy(_config.RecordAllKeys, _config.RecordSimplifyClicks, _config.RecordClickThresholdMs);
         _inputHook = new InputHook();
 
         _mainWindow = new MainWindow(
@@ -165,6 +166,7 @@ public partial class App : System.Windows.Application
             {
                 RebuildMonitoredLookup();
                 _stats.ConfigureSessionPolicy(_config.SessionMode, _config.SessionIdleResetSeconds, _config.SessionWindowMinutes);
+                _stats.ConfigureRecordingPolicy(_config.RecordAllKeys, _config.RecordSimplifyClicks, _config.RecordClickThresholdMs);
                 _mainWindow.ApplyConfig(_config);
                 if (_trayClickThroughItem is not null)
                 {
